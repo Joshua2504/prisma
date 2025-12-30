@@ -40,14 +40,16 @@ RUN set -eux; \
     && docker-php-ext-enable mailparse || true \
     && rm -rf /var/lib/apt/lists/*
 
-# Install ionCube Loader for PHP 8.2
+# Install ionCube Loader for PHP 8.2 (ensure curl/wget present, use curl to download)
 RUN set -eux; \
-    cd /tmp; \
-    wget -q https://downloads.ioncube.com/loader_downloads/ioncube_loaders_lin_x86-64.tar.gz; \
-    tar xzf ioncube_loaders_lin_x86-64.tar.gz; \
-    cp ioncube/ioncube_loader_lin_8.2.so /usr/local/lib/php/extensions/ || true; \
-    echo "zend_extension=/usr/local/lib/php/extensions/ioncube_loader_lin_8.2.so" > /usr/local/etc/php/conf.d/00-ioncube.ini; \
-    rm -rf /tmp/ioncube* /tmp/ioncube_loaders_lin_x86-64.tar.gz
+    apt-get update && apt-get install -y --no-install-recommends curl wget ca-certificates && \
+    cd /tmp && \
+    curl -fsSL -o ioncube_loaders_lin_x86-64.tar.gz https://downloads.ioncube.com/loader_downloads/ioncube_loaders_lin_x86-64.tar.gz && \
+    tar xzf ioncube_loaders_lin_x86-64.tar.gz && \
+    cp ioncube/ioncube_loader_lin_8.2.so /usr/local/lib/php/extensions/ || true && \
+    echo "zend_extension=/usr/local/lib/php/extensions/ioncube_loader_lin_8.2.so" > /usr/local/etc/php/conf.d/00-ioncube.ini && \
+    rm -rf /tmp/ioncube* /tmp/ioncube_loaders_lin_x86-64.tar.gz && \
+    rm -rf /var/lib/apt/lists/*
 
 # Add small custom php config
 COPY ./docker/php/php.ini /usr/local/etc/php/conf.d/custom.ini
