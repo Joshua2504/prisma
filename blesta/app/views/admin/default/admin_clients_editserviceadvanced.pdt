@@ -1,0 +1,110 @@
+
+        <?php
+        $this->Widget->clear();
+        $this->Widget->setTabs($tabs);
+        $this->Widget->create($this->_('AdminClients.editservice.boxtitle_editservice', true, (isset($package->name) ? $package->name : null), (isset($service->name) ? $service->name : null)), ['id' => 'admin_clients_editservice'], (isset($render_section) ? $render_section : null));
+        ?>
+        <div class="inner">
+            <section class="error_section pb-2">
+                <article class="error_box alert">
+                    <div class="icon-line fa-2x">
+                        <i class="fas fa-exclamation-triangle fa-fw"></i>
+                        <p class="py-0"><?php $this->_('AdminClients.!notice.edit_service_advanced');?></p>
+                    </div>
+                </article>
+            </section>
+
+            <?php $this->Form->create(null, ['class' => 'disable-on-submit']); ?>
+            <div class="title_row first">
+                <h3><?php $this->_('AdminClients.editservice.advanced_heading');?></h3>
+            </div>
+            <div class="pad">
+                <ul>
+                    <?php
+                    $fields = ['date_added', 'date_renews', 'date_last_renewed', 'date_paid_through', 'date_suspended', 'date_canceled'];
+                    foreach ($fields as $field) {
+                        $label = $this->_('AdminClients.editservice.field_' . $field, true) . ' (' . $field . ')';
+                    ?>
+                        <li>
+                            <?php
+                            $this->Form->label($label, $field);
+                            $this->Form->fieldText($field, isset($vars->{$field}) ? substr($vars->{$field}, 0, 10) : null, ['class' => 'date', 'id' => $field]);
+                            ?>
+                        </li>
+                    <?php
+                    }
+                    ?>
+                </ul>
+            </div>
+
+            <?php
+            if (!empty($service->fields)) {
+            ?>
+            <div class="title_row">
+                <h3><?php $this->_('AdminClients.editservice.service_fields_heading');?></h3>
+            </div>
+            <div class="pad">
+                <ul>
+                    <?php
+                    foreach ($service->fields as $key => $field) {
+                    ?>
+                        <li>
+                            <?php
+                            $label = ucwords(str_replace('_', ' ', $key)) . ' (' . $key . ')';
+                            $this->Form->label($label, $key);
+
+                            if (is_scalar($field)) {
+                                $this->Form->fieldText('fields[' . $key . ']', $vars->fields[$key] ?? $field, ['id' => $key]);
+                            } else {
+                                $this->Form->fieldTextarea('fields[' . $key . ']', serialize($vars->fields[$key] ?? $field), ['id' => $key]);
+                            ?>
+                                <script type="application/javascript">
+                                    // Initialize Ace editor
+                                    var editor = ace.edit('<?php echo $this->Html->safe($key);?>');
+                                    editor.session.setMode('ace/mode/text');
+                                    $('.ace_editor').addClass('border rounded m-0').css('min-height', '250px').css('max-width', '600px');
+
+                                    const value = editor.getValue().replace(/[\u00A0-\u9999<>\&]/g, i => '&#' + i.charCodeAt(0) + ';')
+                                    console.log(value);
+
+                                    editor.session.on('change', function() {
+                                        if ($('#<?php echo $this->Html->safe($key);?>').length == 0) {
+                                            $('.common_box form').prepend('<input type=\"hidden\" name=\"fields[<?php echo $this->Html->safe($key);?>]\" value=\"' + value + '\"/>');
+                                        } else {
+                                            $('#<?php echo $this->Html->safe($key);?>').val(editor.getValue());
+                                        }
+                                    });
+
+                                    // Submit editor content
+                                    $('.common_box form').on('submit', function(event) {
+                                        if ($('input[name=\"fields[<?php echo $this->Html->safe($key);?>]\"]').length == 0) {
+                                            $('.common_box form').prepend('<input type=\"hidden\" name=\"fields[<?php echo $this->Html->safe($key);?>]\" value=\"' + value + '\"/>');
+                                        } else {
+                                            $('input[name=\"fields[<?php echo $this->Html->safe($key);?>]\"]').val(editor.getValue());
+                                        }
+                                    });
+                                </script>
+                            <?php
+                            }
+                            ?>
+                        </li>
+                    <?php
+                    }
+                    ?>
+                </ul>
+            </div>
+            <?php
+            }
+            ?>
+
+            <div class="button_row">
+                <?php
+                $this->Form->fieldSubmit('save', $this->_('AdminClients.editservice.field_module_save', true), ['class' => 'btn btn-primary pull-right']);
+                ?>
+            </div>
+            <?php $this->Form->end(); ?>
+        </div>
+        <?php
+        $this->Widget->end();
+        ?>
+
