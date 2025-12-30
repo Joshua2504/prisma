@@ -17,7 +17,7 @@ services:
     depends_on:
       - php
     volumes:
-      - ./blesta:/var/www/blesta:cached
+      - ./blesta:/var/www/blesta
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
       - "${WEB_PORT:-8080}:80"
